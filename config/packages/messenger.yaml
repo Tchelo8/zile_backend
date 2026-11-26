@@ -1,0 +1,16 @@
+framework:
+    messenger:
+        transports:
+            sync: 'sync://'
+            scheduler_cloture_journee: 'scheduler://cloture_journee'
+
+        routing:
+            Symfony\Component\Console\Messenger\RunCommandMessage: sync
+
+# when@test:
+#    framework:
+#        messenger:
+#            transports:
+#                # replace with your transport name here (e.g., my_transport: 'in-memory://')
+#                # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
+#                async: 'in-memory://'

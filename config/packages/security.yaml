@@ -1,0 +1,72 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    providers:
+        # Provider pour les agents (connexion par identifiantAcc)
+        app_agent_provider:
+            entity:
+                class: App\Entity\User
+                property: identifiantAcc
+
+        # Provider pour la chef de service (connexion par email)
+        app_admin_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+        # Provider chaîné — essaie identifiantAcc puis email
+        app_chain_provider:
+            chain:
+                providers: [app_agent_provider, app_admin_provider]
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+
+        # Firewall dédié à la route de login JSON
+        api_login:
+            pattern: ^/api/auth/login
+            stateless: true
+            provider: app_chain_provider
+            json_login:
+                check_path: /api/auth/login
+                username_path: identifiant
+                password_path: motDePasse
+                success_handler: App\Security\AuthenticationSuccessHandler
+                failure_handler: App\Security\AuthenticationFailureHandler
+
+        # Firewall pour toutes les autres routes API (JWT)
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_chain_provider
+            jwt: ~
+
+        # Firewall principal conservé tel quel
+        main:
+            lazy: true
+            provider: app_chain_provider
+
+    access_control:
+        - { path: ^/api/auth/login,   roles: PUBLIC_ACCESS }
+        - { path: ^/api/batiment/etages, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/batiment/directions, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/batiment/import, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/batiment/bureaux, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/visites,      roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/pieces-oubliees, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/agents/\d+/mot-de-passe, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/agents,       roles: ROLE_ADMIN }
+        - { path: ^/api/statistiques, roles: ROLE_ADMIN }
+        - { path: ^/api,              roles: ROLE_AGENT }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

@@ -1,0 +1,18 @@
+parameters:
+    app.heure_cloture: '18:00'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+    # Handlers d'authentification explicitement déclarés
+    # car ils nécessitent le JWTTokenManagerInterface
+    App\Security\AuthenticationSuccessHandler:
+        arguments:
+            $jwtManager: '@lexik_jwt_authentication.jwt_manager'
+
+    App\Security\AuthenticationFailureHandler: ~

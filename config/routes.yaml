@@ -1,0 +1,7 @@
+controllers:
+    resource: routing.controllers
+
+# Route de login JSON (nécessaire pour le firewall api_login)
+api_auth_login:
+    path: /api/auth/login
+    methods: [POST]
