@@ -89,4 +89,24 @@ class AgentController extends AbstractApiController
         }
         return $this->success(null, 'Mot de passe mis à jour.');
     }
+
+    /** Réinitialisation par l'administration, sans l'ancien mot de passe. */
+    #[Route('/{id}/reinitialiser-mot-de-passe', name: 'reinitialiser_mot_de_passe', methods: ['PATCH'])]
+    public function reinitialiserMotDePasse(int $id, Request $request): JsonResponse
+    {
+        $agent = $this->userRepository->find($id);
+        if (!$agent || $agent->getRole() !== User::ROLE_AGENT) {
+            return $this->notFound('Agent introuvable.');
+        }
+        $data = json_decode($request->getContent(), true) ?? [];
+        if (empty($data['motDePasse'])) {
+            return $this->error('Le nouveau mot de passe est obligatoire.');
+        }
+        try {
+            $this->agentService->reinitialiserMotDePasse($agent, $data['motDePasse']);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 400);
+        }
+        return $this->success(null, 'Mot de passe réinitialisé.');
+    }
 }

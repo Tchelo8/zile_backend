@@ -35,6 +35,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/etages/create', name: 'etages_create', methods: ['POST'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function createEtage(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -53,8 +54,39 @@ class BatimentController extends AbstractApiController
         return $this->success($etage->jsonSerialize(), 'Étage créé.', 201);
     }
 
+    #[Route('/etages/{id}', name: 'etages_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    #[IsGranted('GERER_STRUCTURE')]
+    public function updateEtage(int $id, Request $request): JsonResponse
+    {
+        $etage = $this->etageRepository->find($id);
+
+        if (!$etage) {
+            return $this->notFound('Étage introuvable.');
+        }
+
+        $data = json_decode($request->getContent(), true) ?? [];
+
+        if (array_key_exists('nom', $data)) {
+            if (trim((string) $data['nom']) === '') {
+                return $this->error('Le nom de l\'étage est obligatoire.');
+            }
+            $etage->setNom(trim($data['nom']));
+        }
+
+        if (array_key_exists('ordre', $data)) {
+            if (!is_numeric($data['ordre'])) {
+                return $this->error('L\'ordre doit être un nombre.');
+            }
+            $etage->setOrdre((int) $data['ordre']);
+        }
+
+        $this->em->flush();
+
+        return $this->success($etage->jsonSerialize(), 'Étage mis à jour.');
+    }
+
     #[Route('/etages/{id}', name: 'etages_delete', methods: ['DELETE'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('GERER_STRUCTURE')]
     public function deleteEtage(int $id): JsonResponse
     {
         $etage = $this->etageRepository->find($id);
@@ -80,6 +112,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/directions', name: 'directions_create', methods: ['POST'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function createDirection(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -108,6 +141,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/directions/{id}', name: 'directions_update', methods: ['PUT'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function updateDirection(int $id, Request $request): JsonResponse
     {
         $direction = $this->directionRepository->find($id);
@@ -128,6 +162,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/directions/{id}', name: 'directions_delete', methods: ['DELETE'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function deleteDirection(int $id): JsonResponse
     {
         $direction = $this->directionRepository->find($id);
@@ -152,6 +187,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/directions/{id}/bureaux', name: 'bureaux_create', methods: ['POST'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function createBureau(int $id, Request $request): JsonResponse
     {
         $direction = $this->directionRepository->find($id);
@@ -202,6 +238,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/bureaux/{id}', name: 'bureaux_update', methods: ['PUT'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function updateBureau(int $id, Request $request): JsonResponse
     {
         $bureau = $this->bureauRepository->find($id);
@@ -250,6 +287,7 @@ class BatimentController extends AbstractApiController
     }
 
     #[Route('/bureaux/{id}', name: 'bureaux_delete', methods: ['DELETE'])]
+    #[IsGranted('GERER_STRUCTURE')]
     public function deleteBureau(int $id): JsonResponse
     {
         $bureau = $this->bureauRepository->find($id);

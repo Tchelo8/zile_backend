@@ -58,6 +58,19 @@ class AgentService
         $this->em->flush();
     }
 
+    /**
+     * Réinitialisation par l'administration (agent ayant oublié son mot de passe) :
+     * l'ancien mot de passe n'est pas demandé.
+     */
+    public function reinitialiserMotDePasse(User $agent, string $nouveauMotDePasse): void
+    {
+        if (mb_strlen($nouveauMotDePasse) < 6) {
+            throw new \InvalidArgumentException('Le mot de passe doit contenir au moins 6 caractères.');
+        }
+        $agent->setPassword($this->hasher->hashPassword($agent, $nouveauMotDePasse));
+        $this->em->flush();
+    }
+
     public function listerAgents(): array
     {
         return $this->userRepository->findAllAgents();
